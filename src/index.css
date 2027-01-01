@@ -3,70 +3,149 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --color-primary: #6366f1;
-  --color-primary-hover: #4f46e5;
-  --color-secondary: #ec4899;
+  /* Dark Chalkboard Classroom Palette (No neon purple/pink gradients) */
+  --color-primary: #2a6f59;
+  --color-primary-hover: #317d65;
+  --color-secondary: #d98276;
+
+  /* Calibrate Slate neutrals to deep matte chalkboard pine-charcoal */
+  --color-slate-50: #f7f9f5;
+  --color-slate-100: #eef2ec;
+  --color-slate-200: #dde5dc;
+  --color-slate-300: #c2d1c6;
+  --color-slate-400: #93aba0;
+  --color-slate-500: #668075;
+  --color-slate-600: #435c52;
+  --color-slate-700: #2b4038;
+  --color-slate-800: #1b2b25;
+  --color-slate-900: #121f1a;
+  --color-slate-950: #0b1411;
+
+  /* Calibrate Indigo accent tokens to Classroom Pine Green & Warm Chalk Yellow */
+  --color-indigo-50: #eff6f1;
+  --color-indigo-100: #dfede4;
+  --color-indigo-200: #c2ddcc;
+  --color-indigo-300: #f0d78e;
+  --color-indigo-400: #e5c16c;
+  --color-indigo-500: #337e66;
+  --color-indigo-600: #286a55;
+  --color-indigo-700: #1f5443;
+  --color-indigo-800: #184235;
+  --color-indigo-900: #113026;
+
+  /* Calibrate Pink accent tokens to Warm Chalk Coral */
+  --color-pink-50: #fdf3f1;
+  --color-pink-100: #f9e3df;
+  --color-pink-200: #f2c6be;
+  --color-pink-300: #eba89d;
+  --color-pink-400: #e89488;
+  --color-pink-500: #d6766a;
+  --color-pink-600: #b8584d;
+  --color-pink-700: #96443b;
+
+  /* Readable typography floor for Korean Hangul & Traditional Chinese */
+  --text-xs: 0.90625rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.55;
+  --text-base: 1.09375rem;
+  --text-base--line-height: 1.65;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.4rem;
+  --text-xl--line-height: 1.4;
+  --text-2xl: 1.65rem;
+  --text-2xl--line-height: 1.35;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 1.25;
 }
 
 @layer base {
   :root {
-    --bg-color: #f8fafc;
-    --text-primary: #1e293b;
-    --grad-1: hsla(253, 30%, 90%, 1);
-    --grad-2: hsla(225, 30%, 85%, 1);
-    --grad-3: hsla(339, 30%, 90%, 1);
+    --bg-color: #f4efe3;
+    --text-primary: #1a2923;
+    --grid-line: rgba(124, 108, 82, 0.085);
+    --wood-trim: #9b6f43;
   }
 
   .dark {
-    --bg-color: #0f172a;
-    --text-primary: #f8fafc;
-    --grad-1: hsla(253, 16%, 7%, 1);
-    --grad-2: hsla(225, 39%, 30%, 1);
-    --grad-3: hsla(339, 49%, 30%, 1);
+    --bg-color: #13211c;
+    --text-primary: #eff4ee;
+    --grid-line: rgba(236, 244, 232, 0.036);
+    --wood-trim: #7c5633;
   }
 
   body {
     background-color: var(--bg-color);
     color: var(--text-primary);
-    background-image: 
-      radial-gradient(at 0% 0%, var(--grad-1) 0, transparent 50%), 
-      radial-gradient(at 50% 0%, var(--grad-2) 0, transparent 50%), 
-      radial-gradient(at 100% 0%, var(--grad-3) 0, transparent 50%);
+    /* Tactile classroom ruled-grid surface: warm notebook paper in light, matte lined chalkboard in dark */
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 32px 32px;
     background-attachment: fixed;
-    @apply font-sans antialiased min-h-screen overflow-x-hidden transition-colors duration-500;
+    @apply font-sans antialiased min-h-screen overflow-x-hidden transition-colors duration-300;
+  }
+
+  ::selection {
+    background-color: rgba(229, 193, 108, 0.32);
+    color: inherit;
+  }
+
+  /* Subtle chalkboard scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: rgba(147, 171, 160, 0.32);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(229, 193, 108, 0.5);
   }
 }
 
 @layer utilities {
+  /* Matte Chalkboard Card in Dark Mode / Warm Study Index Card in Light Mode */
   .glass-panel {
-    @apply bg-white/60 dark:bg-slate-800/60 backdrop-blur-md border border-slate-200/50 dark:border-slate-700/50 shadow-xl rounded-2xl transition-colors duration-500;
+    @apply bg-[#fffdf7]/95 dark:bg-[#1a2b25]/95 border border-[#ddd4bf] dark:border-[#2e463d] shadow-[0_10px_28px_-12px_rgba(0,0,0,0.22)] dark:shadow-[0_14px_32px_-12px_rgba(0,0,0,0.65)] rounded-2xl transition-colors duration-300;
   }
 
-  
+  .classroom-sidebar {
+    @apply bg-[#faf5e8] dark:bg-[#172620] border-t-2 md:border-t-0 md:border-r-2 border-[#b78958]/60 dark:border-[#7c5633]/70 shadow-[0_-6px_20px_-8px_rgba(0,0,0,0.18)] md:shadow-[8px_0_24px_-12px_rgba(0,0,0,0.55)] transition-all duration-300;
+  }
+
   .btn-primary {
-    @apply px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-medium transition-all shadow-lg hover:shadow-indigo-500/30 active:scale-95;
+    @apply px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-medium transition-all shadow-md active:scale-95;
   }
-  
+
   .btn-secondary {
-    @apply px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-medium transition-all shadow-lg active:scale-95;
+    @apply px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-medium transition-all shadow-md active:scale-95;
   }
-  
+
   .btn-outline {
-    @apply px-4 py-2 border border-slate-600 hover:border-slate-500 hover:bg-slate-800/50 text-slate-300 rounded-lg font-medium transition-all active:scale-95;
+    @apply px-4 py-2 border border-slate-600 hover:border-slate-500 hover:bg-slate-800/60 text-slate-300 rounded-lg font-medium transition-all active:scale-95;
   }
 
   .perspective-1000 {
     perspective: 1000px;
   }
-  
+
   .preserve-3d {
     transform-style: preserve-3d;
   }
-  
+
   .backface-hidden {
     backface-visibility: hidden;
   }
-  
+
   .rotate-y-180 {
     transform: rotateY(180deg);
   }

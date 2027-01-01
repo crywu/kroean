@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import { FaVolumeUp } from 'react-icons/fa';
+import { FaVolumeUp, FaLightbulb, FaExchangeAlt } from 'react-icons/fa';
+import { getMemoryAid } from '../data/vocabMemoryHelpers';
+import { speakKorean } from '../utils/koreanTts';
 
 export default function Vocabulary({ vocabList, resetProgress }) {
   const [filter, setFilter] = useState('全部');
-  const categories = ['全部', '日常', '旅遊', '時尚', '漢字詞'];
+  const categories = ['全部', '日常', '旅遊', '時尚', '漢字詞', '韓綜', '心智圖'];
 
   const speak = (text) => {
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'ko-KR';
-    window.speechSynthesis.speak(utterance);
+    speakKorean(text, 1.0);
   };
 
   const filteredVocab = filter === '全部' 
@@ -20,6 +20,7 @@ export default function Vocabulary({ vocabList, resetProgress }) {
       case 'noun': return '名詞';
       case 'verb': return '動詞';
       case 'adjective': return '形容詞';
+      case 'adverb': return '副詞';
       case 'greeting': return '問候語';
       default: return pos;
     }
@@ -35,20 +36,24 @@ export default function Vocabulary({ vocabList, resetProgress }) {
 
   const learnedCount = filteredVocab.filter(v => v.status === 'learned').length;
   const reviewCount = filteredVocab.filter(v => v.status === 'review').length;
+  const learningCount = filteredVocab.filter(v => v.status !== 'learned' && v.status !== 'review').length;
 
   return (
     <div className="p-4 md:p-8 max-w-6xl mx-auto pb-24 md:pb-8">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-        <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-pink-400">
+        <h2 className="text-3xl font-extrabold text-slate-900 dark:text-[#f2e2b3] tracking-tight">
           單字管理
         </h2>
         <div className="flex flex-wrap items-center gap-3 md:gap-4">
-          <div className="flex items-center gap-2 mr-2 md:mr-4">
-            <span className="px-3 py-1.5 text-sm font-medium rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">
+          <div className="flex flex-wrap items-center gap-2 mr-2 md:mr-4">
+            <span className="px-3 py-1.5 text-sm font-medium tabular-nums rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30">
               已學會: {learnedCount}
             </span>
-            <span className="px-3 py-1.5 text-sm font-medium rounded-lg bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30">
+            <span className="px-3 py-1.5 text-sm font-medium tabular-nums rounded-lg bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30">
               需複習: {reviewCount}
+            </span>
+            <span className="px-3 py-1.5 text-sm font-medium tabular-nums rounded-lg bg-slate-200/90 dark:bg-slate-700/60 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600">
+              學習中: {learningCount}
             </span>
           </div>
           <button
@@ -81,64 +86,100 @@ export default function Vocabulary({ vocabList, resetProgress }) {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredVocab.map(vocab => (
-          <div key={vocab.id} className="glass-panel p-6 hover:border-indigo-500/50 transition-colors group">
-            <div className="flex justify-between items-start mb-4">
-              <div>
-                <div className="flex items-center gap-3">
-                  <h3 className="text-2xl font-bold text-slate-800 dark:text-slate-100">{vocab.word}</h3>
-                  <button 
-                    onClick={(e) => { e.stopPropagation(); speak(vocab.word); }}
-                    className="text-indigo-500 dark:text-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 transition-colors"
+        {filteredVocab.map(vocab => {
+          const aid = getMemoryAid(vocab);
+          return (
+          <div key={vocab.id} className="glass-panel p-6 hover:border-indigo-500/50 transition-colors group flex flex-col justify-between">
+            <div>
+              <div className="flex justify-between items-start mb-3">
+                <div>
+                  <div className="flex items-center gap-3">
+                    <h3 className="text-2xl font-bold text-slate-800 dark:text-slate-100">{vocab.word}</h3>
+                    <button 
+                      onClick={(e) => { e.stopPropagation(); speak(vocab.word); }}
+                      className="text-indigo-500 dark:text-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 transition-colors cursor-pointer"
+                    >
+                      <FaVolumeUp />
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-2 mt-2 flex-wrap">
+                    <span className="px-2 py-1 text-xs font-semibold rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+                      {getPosChinese(vocab.pos)}
+                    </span>
+                    <span className="text-lg font-bold text-slate-700 dark:text-slate-200">
+                      {vocab.meaning}
+                    </span>
+                  </div>
+                </div>
+                {getStatusBadge(vocab.status)}
+              </div>
+
+              {aid.hanja && (
+                <div className="mb-2.5 inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200/80 dark:border-indigo-500/30 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+                  字源：{aid.hanja}
+                </div>
+              )}
+
+              {aid.tip && (
+                <div className="mb-3 p-2.5 rounded-xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/25 flex items-start gap-2 text-xs text-amber-950 dark:text-amber-200 leading-relaxed">
+                  <FaLightbulb className="text-amber-500 mt-0.5 shrink-0" />
+                  <span>{aid.tip}</span>
+                </div>
+              )}
+
+              {aid.pair && (
+                <div className="mb-3 flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-100/80 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700/70 text-xs">
+                  <div className="flex items-center gap-1.5">
+                    <FaExchangeAlt className="text-indigo-500 shrink-0" />
+                    <span className="text-slate-500 dark:text-slate-400">{aid.pair.relation || '成對'}：</span>
+                    <span className="font-bold text-slate-800 dark:text-slate-200">{aid.pair.word}</span>
+                    <span className="text-slate-500 dark:text-slate-400">({aid.pair.meaning})</span>
+                  </div>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); speak(aid.pair.word); }}
+                    className="text-indigo-500 dark:text-indigo-400 hover:text-indigo-400 p-1 cursor-pointer shrink-0"
+                    aria-label={`朗讀 ${aid.pair.word}`}
                   >
-                    <FaVolumeUp />
+                    <FaVolumeUp size={12} />
                   </button>
                 </div>
-                <div className="flex items-center gap-2 mt-2">
-                  <span className="px-2 py-1 text-xs font-semibold rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
-                    {getPosChinese(vocab.pos)}
-                  </span>
-                  <span className="text-lg font-bold text-slate-700 dark:text-slate-200">
-                    {vocab.meaning}
-                  </span>
+              )}
+              
+              {/* Conjugations */}
+              {(vocab.pos === 'verb' || vocab.pos === 'adjective') && vocab.conjugations && (
+                <div className="flex gap-2 flex-wrap mb-3 mt-1">
+                  {vocab.conjugations.map((conj, idx) => {
+                    const labels = ['現在', '過去', '未來'];
+                    return (
+                      <button 
+                        key={idx}
+                        onClick={(e) => { e.stopPropagation(); speak(conj); }}
+                        className="flex flex-col items-center justify-center bg-white/50 dark:bg-slate-800/50 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors group shadow-sm cursor-pointer"
+                      >
+                        <span className="text-sm font-bold text-slate-700 dark:text-slate-300 group-hover:text-indigo-500 dark:group-hover:text-indigo-400">{conj}</span>
+                        <span className="text-xs text-slate-500 dark:text-slate-400">{labels[idx] || '變化'}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-              </div>
-              {getStatusBadge(vocab.status)}
+              )}
             </div>
-            
-            {/* Conjugations */}
-            {(vocab.pos === 'verb' || vocab.pos === 'adjective') && vocab.conjugations && (
-              <div className="flex gap-2 flex-wrap mb-4 mt-2">
-                {vocab.conjugations.map((conj, idx) => {
-                  const labels = ['現在', '過去', '未來'];
-                  return (
-                    <button 
-                      key={idx}
-                      onClick={(e) => { e.stopPropagation(); speak(conj); }}
-                      className="flex flex-col items-center justify-center bg-white/50 dark:bg-slate-800/50 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors group shadow-sm"
-                    >
-                      <span className="text-sm font-bold text-slate-700 dark:text-slate-300 group-hover:text-indigo-500 dark:group-hover:text-indigo-400">{conj}</span>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400">{labels[idx] || '變化'}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
 
-            <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700/50 opacity-80 group-hover:opacity-100 transition-opacity">
+            <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-700/50 opacity-85 group-hover:opacity-100 transition-opacity">
               <div className="flex justify-between items-start">
                 <p className="text-sm text-slate-700 dark:text-slate-300 font-medium">{vocab.sentence}</p>
                 <button 
                   onClick={(e) => { e.stopPropagation(); speak(vocab.sentence); }}
-                  className="text-indigo-500 dark:text-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 p-1 shrink-0 ml-2"
+                  className="text-indigo-500 dark:text-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 p-1 shrink-0 ml-2 cursor-pointer"
                 >
                   <FaVolumeUp size={14} />
                 </button>
               </div>
-              <p className="text-sm md:text-base text-slate-600 dark:text-slate-400 mt-1.5">{vocab.sentenceMeaning}</p>
+              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5">{vocab.sentenceMeaning}</p>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
       
       {filteredVocab.length === 0 && (
